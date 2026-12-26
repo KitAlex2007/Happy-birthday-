@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Happy 22nd Birthday, Ken! 🎂</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-day">
+  <div id="app">
+    <!-- Lighting Overlay -->
+    <div id="lighting-overlay"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <!-- Key Status Indicator -->
+    <div id="key-badge" class="fixed top-3 left-3 z-50 hidden items-center gap-2 bg-[#fff6e5]/95 border-2 border-[#d4a94d] text-[#5c3a21] px-3 py-1.5 rounded-full shadow-lg font-semibold text-sm">
+      <span class="text-lg">🔑</span>
+      <span data-i18n="keyFoundBadge">Key found! Open the chest!</span>
+    </div>
+
+    <!-- Settings Gear Button -->
+    <button id="settings-toggle" aria-label="Settings" class="fixed top-3 right-3 z-50 w-11 h-11 rounded-full bg-[#fff5e4]/90 border-2 border-[#c89d70] shadow-lg flex items-center justify-center text-[#5c3a21] hover:scale-105 active:scale-95 transition">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel">
+      <h3 class="font-bold text-base mb-3 flex items-center gap-2" style="font-family:'Fredoka',sans-serif;">
+        <span>⚙️</span> <span data-i18n="settingsTitle">Settings</span>
+      </h3>
+
+      <!-- Lighting Mode -->
+      <div class="mb-3">
+        <div class="text-xs font-bold uppercase tracking-wide opacity-75 mb-1.5" data-i18n="lightingLabel">Lighting</div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <button class="light-btn px-2 py-1.5 rounded-lg border-2 border-[#c99e74] bg-[#f7d8a8] font-semibold" data-light="day" data-i18n="lightDay">Day</button>
+          <button class="light-btn px-2 py-1.5 rounded-lg border-2 border-transparent bg-[#efe0cb] font-semibold" data-light="evening" data-i18n="lightEvening">Sunset</button>
+          <button class="light-btn px-2 py-1.5 rounded-lg border-2 border-transparent bg-[#efe0cb] font-semibold" data-light="candle" data-i18n="lightCandle">Candle</button>
+        </div>
+      </div>
+
+      <!-- Music Toggle -->
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-sm font-semibold" data-i18n="musicLabel">Birthday Music</span>
+        <button id="music-toggle" class="px-3 py-1 rounded-full text-xs font-bold border-2 border-[#9e6e40] bg-[#efe0cb] transition">
+          OFF
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <div class="text-xs font-bold uppercase tracking-wide opacity-75 mb-1.5" data-i18n="instrumentLabel">Music Instrument</div>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button class="inst-btn px-2 py-1.5 rounded-lg border-2 border-transparent bg-[#efe0cb] font-semibold" data-inst="musicbox" data-i18n="instMusicBox">Music Box</button>
+          <button class="inst-btn px-2 py-1.5 rounded-lg border-2 border-[#c99e74] bg-[#f7d8a8] font-semibold" data-inst="piano" data-i18n="instPiano">Piano</button>
+          <button class="inst-btn px-2 py-1.5 rounded-lg border-2 border-transparent bg-[#efe0cb] font-semibold" data-inst="flute" data-i18n="instFlute">Flute</button>
+          <button class="inst-btn px-2 py-1.5 rounded-lg border-2 border-transparent bg-[#efe0cb] font-semibold" data-inst="violin" data-i18n="instViolin">Violin</button>
+        </div>
+      </div>
+
+      <!-- Language Toggle -->
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold" data-i18n="langLabel">Language</span>
+        <div class="flex rounded-full overflow-hidden border-2 border-[#9e6e40] text-xs font-bold">
+          <button id="lang-en" class="px-3 py-1 bg-[#e6a85c] text-[#4a2a12]">EN</button>
+          <button id="lang-ru" class="px-3 py-1 bg-[#fff7ea] text-[#5c3a21]">RU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 1. DOOR SCENE ==================== -->
+    <section id="door-scene">
+      <div class="door-frame">
+        <div id="wooden-door" class="wooden-door">
+          <div class="door-panel flex items-center justify-center p-3">
+            <!-- Rotate Prompt Badge -->
+            <div id="rotate-overlay" class="rotate-badge rounded-2xl px-5 py-3 flex flex-col items-center gap-2 text-center max-w-xs">
+              <div class="phone-icon text-3xl">📱</div>
+              <p class="font-bold text-sm sm:text-base" style="font-family:'Fredoka',sans-serif;" data-i18n="rotatePrompt">
+                Rotate your phone for a better experience
+              </p>
+              <button id="continue-anyway-btn" class="text-xs underline opacity-80 hover:opacity-100 mt-1" data-i18n="continueAnyway">
+                Continue anyway
+              </button>
+            </div>
+          </div>
+
+          <!-- Brass Door Knocker -->
+          <div class="door-knocker">
+            <svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-lg">
+              <circle cx="50" cy="30" r="22" fill="#d9a841" stroke="#6b4910" stroke-width="4"/>
+              <circle cx="50" cy="30" r="10" fill="#f7dc88"/>
+              <circle cx="50" cy="68" r="26" fill="none" stroke="#e6b94c" stroke-width="10"/>
+              <circle cx="50" cy="68" r="26" fill="none" stroke="#6b4910" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="door-handle"></div>
+
+          <div class="door-panel flex items-end justify-center pb-6">
+            <button id="knock-btn" class="cozy-btn px-10 py-3.5 text-xl sm:text-2xl font-bold tracking-wide" data-i18n="knockBtn">
+              Knock
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. KITCHEN SCENE ==================== -->
+    <main id="kitchen-scene">
+      <!-- Hand-drawn Pastel HAPPY BIRTHDAY Bunting Banner -->
+      <div class="bunting-wrapper">
+        <svg viewBox="0 0 640 215" class="w-full h-auto">
+          <path d="M 35 28 Q 320 68 605 28" fill="none" stroke="#7d4a31" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 28 110 Q 320 156 612 110" fill="none" stroke="#7d4a31" stroke-width="3.5" stroke-linecap="round"/>
+
+          <g fill="none" stroke="#6e352c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M35 28 C16 14 14 38 35 28 C18 42 26 52 35 28"/>
+            <path d="M35 28 C52 14 54 38 35 28"/>
+            <path d="M605 28 C586 14 584 38 605 28"/>
+            <path d="M605 28 C624 14 626 38 605 28 C622 42 614 52 605 28"/>
+            <path d="M28 110 C10 96 8 120 28 110 C12 124 20 134 28 110"/>
+            <path d="M612 110 C630 96 632 120 612 110 C628 124 620 134 612 110"/>
+          </g>
+
+          <g stroke="#5c3626" stroke-width="3" stroke-linejoin="round" font-family="Caveat, cursive" font-weight="700" font-size="38" text-anchor="middle">
+            <polygon points="150,42 206,46 202,102 178,90 148,100" fill="#f7b7c2"/>
+            <text x="177" y="84" fill="#5c3626" stroke="none">H</text>
+
+            <polygon points="218,48 274,50 272,106 246,94 218,105" fill="#bce0f5"/>
+            <text x="246" y="88" fill="#5c3626" stroke="none">A</text>
+
+            <polygon points="288,50 344,50 344,106 316,94 288,106" fill="#bfd1a8"/>
+            <text x="316" y="88" fill="#5c3626" stroke="none">P</text>
+
+            <polygon points="358,48 414,46 416,102 388,92 360,104" fill="#f8c8c8"/>
+            <text x="387" y="86" fill="#5c3626" stroke="none">P</text>
+
+            <polygon points="426,44 482,40 486,96 458,86 430,98" fill="#d9c2f5"/>
+            <text x="456" y="80" fill="#5c3626" stroke="none">Y</text>
+          </g>
+
+          <g stroke="#5c3626" stroke-width="2.8" stroke-linejoin="round" font-family="Caveat, cursive" font-weight="700" font-size="35" text-anchor="middle">
+            <polygon points="68,120 124,126 118,184 94,172 64,180" fill="#c96f5b"/>
+            <text x="93" y="164" fill="#5c3626" stroke="none">B</text>
+
+            <polygon points="134,128 190,132 186,188 160,176 130,186" fill="#f7b7c2"/>
+            <text x="160" y="168" fill="#5c3626" stroke="none">I</text>
+
+            <polygon points="200,134 256,136 254,192 228,180 198,190" fill="#b8cca2"/>
+            <text x="227" y="172" fill="#5c3626" stroke="none">R</text>
+
+            <polygon points="266,136 322,138 320,194 294,182 266,192" fill="#f8c4cb"/>
+            <text x="294" y="174" fill="#5c3626" stroke="none">T</text>
+
+            <polygon points="332,138 388,136 388,192 362,180 334,194" fill="#d9c2f5"/>
+            <text x="361" y="174" fill="#5c3626" stroke="none">H</text>
+
+            <polygon points="398,134 454,130 456,186 430,176 402,188" fill="#bce0f5"/>
+            <text x="428" y="170" fill="#5c3626" stroke="none">D</text>
+
+            <polygon points="464,128 520,124 524,180 498,170 470,182" fill="#f7b7c2"/>
+            <text x="494" y="164" fill="#5c3626" stroke="none">A</text>
+
+            <polygon points="530,122 586,116 592,172 566,162 538,176" fill="#e2dfe4"/>
+            <text x="560" y="156" fill="#5c3626" stroke="none">Y</text>
+          </g>
+
+          <g fill="#ffdf7a">
+            <circle class="fairy-dot" cx="85" cy="36" r="5"/>
+            <circle class="fairy-dot" cx="155" cy="43" r="5"/>
+            <circle class="fairy-dot" cx="235" cy="48" r="5"/>
+            <circle class="fairy-dot" cx="315" cy="50" r="5"/>
+            <circle class="fairy-dot" cx="395" cy="47" r="5"/>
+            <circle class="fairy-dot" cx="475" cy="42" r="5"/>
+            <circle class="fairy-dot" cx="555" cy="35" r="5"/>
+
+            <circle class="fairy-dot" cx="62" cy="118" r="5"/>
+            <circle class="fairy-dot" cx="145" cy="129" r="5"/>
+            <circle class="fairy-dot" cx="225" cy="135" r="5"/>
+            <circle class="fairy-dot" cx="305" cy="137" r="5"/>
+            <circle class="fairy-dot" cx="385" cy="136" r="5"/>
+            <circle class="fairy-dot" cx="465" cy="130" r="5"/>
+            <circle class="fairy-dot" cx="545" cy="120" r="5"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Pastel Balloons on Both Sides -->
+      <div class="balloon" style="left: 16%; top: 18%; width: 52px;">
+        <svg viewBox="0 0 60 110">
+          <path d="M30 68 Q26 88 32 108" stroke="#b09278" stroke-width="2" fill="none"/>
+          <ellipse cx="30" cy="36" rx="22" ry="28" fill="#f7b7c2" stroke="#8a5a62" stroke-width="2"/>
+          <ellipse cx="22" cy="24" rx="5" ry="9" fill="#ffe6eb" opacity="0.7" transform="rotate(-20 22 24)"/>
+        </svg>
+      </div>
+      <div class="balloon" style="left: 22%; top: 26%; width: 46px;">
+        <svg viewBox="0 0 60 110">
+          <path d="M30 68 Q34 88 28 108" stroke="#b09278" stroke-width="2" fill="none"/>
+          <ellipse cx="30" cy="36" rx="22" ry="28" fill="#d9c2f5" stroke="#6f5a8a" stroke-width="2"/>
+          <ellipse cx="22" cy="24" rx="5" ry="9" fill="#f3ecff" opacity="0.7" transform="rotate(-20 22 24)"/>
+        </svg>
+      </div>
+      <div class="balloon" style="right: 22%; top: 20%; width: 50px;">
+        <svg viewBox="0 0 60 110">
+          <path d="M30 68 Q26 88 32 108" stroke="#b09278" stroke-width="2" fill="none"/>
+          <ellipse cx="30" cy="36" rx="22" ry="28" fill="#bce0f5" stroke="#53788f" stroke-width="2"/>
+          <ellipse cx="22" cy="24" rx="5" ry="9" fill="#ebf7ff" opacity="0.7" transform="rotate(-20 22 24)"/>
+        </svg>
+      </div>
+      <div class="balloon" style="right: 16%; top: 28%; width: 44px;">
+        <svg viewBox="0 0 60 110">
+          <path d="M30 68 Q34 88 28 108" stroke="#b09278" stroke-width="2" fill="none"/>
+          <ellipse cx="30" cy="36" rx="22" ry="28" fill="#bfd1a8" stroke="#5f704b" stroke-width="2"/>
+          <ellipse cx="22" cy="24" rx="5" ry="9" fill="#eef5e6" opacity="0.7" transform="rotate(-20 22 24)"/>
+        </svg>
+      </div>
+
+      <!-- Floor -->
+      <div class="kitchen-floor"></div>
+
+      <!-- Interactive Spot 1: Retro Fridge -->
+      <div class="fridge" title="Fridge">
+        <div class="fridge-freezer search-spot" data-spot="freezer" title="Freezer">
+          <div class="freezer-interior">
+            <div title="Ice Cream" class="w-[30%] h-[78%] bg-[#fce4ec] border border-[#c98da2] rounded-sm flex flex-col items-center justify-end pb-1 shadow-sm">
+              <div class="w-full h-2.5 bg-[#f48fb1] mb-auto rounded-t-sm"></div>
+              <div class="w-3/5 h-2 bg-white/80 rounded-full"></div>
+            </div>
+            <div title="Ice Cubes" class="flex flex-wrap gap-0.5 w-[26%] justify-center pb-0.5">
+              <div class="w-2.5 h-2.5 bg-[#e1f5fe] border border-[#81d4fa] rounded-sm"></div>
+              <div class="w-2.5 h-2.5 bg-[#e1f5fe] border border-[#81d4fa] rounded-sm"></div>
+              <div class="w-2.5 h-2.5 bg-[#b3e5fc] border border-[#4fc3f7] rounded-sm"></div>
+              <div class="w-2.5 h-2.5 bg-[#e1f5fe] border border-[#81d4fa] rounded-sm"></div>
+            </div>
+            <div title="Frozen Berries" class="text-[11px] sm:text-sm leading-none pb-0.5">🫐❄️</div>
+            <span class="spot-key" data-key-for="freezer" style="top: 18%; left: 38%;">🔑</span>
+          </div>
+          <div class="freezer-door-front">
+            <div class="fridge-handle"></div>
+          </div>
+        </div>
+        <div class="fridge-door-main search-spot" data-spot="fridge" title="Fridge">
+          <div class="fridge-interior">
+            <!-- Top Shelf -->
+            <div class="fridge-shelf">
+              <div title="Cereal" class="w-[34%] h-[82%] bg-[#f5c26b] border border-[#b07b2c] rounded-sm flex flex-col items-center justify-center shadow-sm">
+                <div class="w-4/5 h-1.5 bg-[#e05b4f] rounded-full mb-0.5"></div>
+                <div class="w-3/5 h-3 bg-[#fff3d6] rounded-full"></div>
+              </div>
+              <div title="Milk" class="w-[26%] h-[88%] bg-[#fffefb] border border-[#a7c2d1] rounded-t-sm flex flex-col items-center justify-end pb-1 shadow-sm">
+                <div class="w-full h-2.5 bg-[#6bb5e0] mb-auto"></div>
+                <div class="w-2/3 h-2 bg-[#d5ecf7] rounded-sm"></div>
+              </div>
+              <div title="Jam" class="w-[22%] h-[54%] bg-[#e66c7c] border border-[#8f3240] rounded-md relative shadow-sm">
+                <div class="absolute -top-1.5 left-0 right-0 h-2 bg-[#f5d07a] border border-[#96701e] rounded-sm"></div>
+              </div>
+            </div>
+            <!-- Middle Shelf -->
+            <div class="fridge-shelf">
+              <div title="Water" class="w-[18%] h-[86%] bg-[#cfeefc]/90 border border-[#74b6d4] rounded-t-md relative shadow-sm">
+                <div class="w-3/5 h-1.5 bg-[#3b8db3] mx-auto -mt-1 rounded-sm"></div>
+                <div class="w-full h-2 bg-[#7bc8eb] mt-2"></div>
+              </div>
+              <div title="Water" class="w-[18%] h-[78%] bg-[#cfeefc]/90 border border-[#74b6d4] rounded-t-md relative shadow-sm">
+                <div class="w-3/5 h-1.5 bg-[#3b8db3] mx-auto -mt-1 rounded-sm"></div>
+                <div class="w-full h-2 bg-[#7bc8eb] mt-2"></div>
+              </div>
+              <div title="Juice" class="w-[28%] h-[72%] bg-[#ffab5e] border border-[#c26d1f] rounded-t-sm flex items-center justify-center shadow-sm">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#fff0c4]"></div>
+              </div>
+            </div>
+            <!-- Bottom Shelf -->
+            <div class="fridge-shelf">
+              <div title="Strawberries" class="flex items-end gap-0.5 text-[11px] sm:text-sm leading-none pb-0.5">
+                <span>🍓</span><span>🍓</span><span>🍎</span>
+              </div>
+              <div title="Yogurt" class="w-[22%] h-[52%] bg-[#fce4ec] border border-[#c98da2] rounded-b-md rounded-t-sm shadow-sm"></div>
+              <div title="Snacks" class="w-[24%] h-[62%] bg-[#ffd89b] border border-[#b87b28] rounded-sm flex items-center justify-center text-[9px] shadow-sm">🍪</div>
+            </div>
+            <span class="spot-key" data-key-for="fridge" style="top: 38%; left: 36%;">🔑</span>
+          </div>
+
+          <div class="fridge-door-front">
+            <div class="fridge-handle"></div>
+            <div class="absolute left-3 top-4 w-5 h-5 rounded-full bg-[#f7b7c2] border border-[#8f525d]"></div>
+            <button type="button" id="fridge-note-btn" class="fridge-sticky-note" aria-label="Read sticky note" title="Read note">
+              <span class="w-3/4 h-[1.5px] bg-[#8a6d3b]/60 rounded-full mb-0.5"></span>
+              <span class="w-4/5 h-[1.5px] bg-[#8a6d3b]/60 rounded-full mb-0.5"></span>
+              <span class="w-1/2 h-[1.5px] bg-[#8a6d3b]/60 rounded-full"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Spot 2: Kitchen Shelves -->
+      <div class="kitchen-shelves">
+        <div class="shelf-plank search-spot" data-spot="shelf" title="Top Shelf">
+          <div class="w-7 h-10 bg-[#f7d8b5] border-2 border-[#7d522c] rounded-t-lg rounded-b-sm"></div>
+          <div class="w-6 h-8 bg-[#b8cca2] border-2 border-[#4e613b] rounded-md"></div>
+          <div class="w-8 h-9 bg-[#f4b6c2] border-2 border-[#824c58] rounded-t-full"></div>
+          <span class="spot-key" data-key-for="shelf" style="bottom: 14px; left: 42%;">🔑</span>
+        </div>
+        <div class="shelf-plank">
+          <div class="w-6 h-7 bg-[#bce0f5] border-2 border-[#4b6f85] rounded-b-md"></div>
+          <div class="w-10 h-6 bg-[#e6c29c] border-2 border-[#6e4926] rounded"></div>
+          <div class="w-6 h-8 bg-[#d9c2f5] border-2 border-[#624e7d] rounded-t-md"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Spots 3, 4, 5: Counter Drawers & Cabinet -->
+      <div class="kitchen-counter">
+        <div class="counter-top"></div>
+        <div class="drawer-box search-spot" data-spot="drawer-left" title="Left Drawer">
+          <div class="drawer-cavity">
+            <span class="text-[11px] opacity-40" aria-hidden="true">🥄</span>
+            <span class="spot-key" data-key-for="drawer-left" style="top: 12%; left: 38%;">🔑</span>
+          </div>
+          <div class="drawer-front">
+            <div class="knob"></div>
+          </div>
+        </div>
+        <div class="drawer-box search-spot" data-spot="drawer-right" title="Right Drawer">
+          <div class="drawer-cavity">
+            <span class="text-[11px] opacity-35" aria-hidden="true">🧻</span>
+            <span class="spot-key" data-key-for="drawer-right" style="top: 12%; left: 38%;">🔑</span>
+          </div>
+          <div class="drawer-front">
+            <div class="knob"></div>
+          </div>
+        </div>
+        <div class="cabinet-door search-spot" data-spot="cabinet" title="Cabinet">
+          <div class="cabinet-cavity">
+            <span class="text-sm opacity-45" aria-hidden="true">🍽️</span>
+            <span class="text-xs opacity-40" aria-hidden="true">🥣</span>
+            <span class="spot-key" data-key-for="cabinet" style="top: 18%; left: 42%;">🔑</span>
+          </div>
+          <div class="cabinet-doors-wrap">
+            <div class="cab-panel cab-panel-left">
+              <div class="knob"></div>
+            </div>
+            <div class="cab-panel cab-panel-right">
+              <div class="knob"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Dining Table with Cake & Treasure Chest -->
+      <div class="dining-table">
+        <div class="table-items">
+          <!-- Strawberry Cream Cake with "22" Candles -->
+          <div class="relative flex flex-col items-center">
+            <button id="blow-btn" class="cozy-btn cozy-btn-blow px-5 py-1.5 text-sm sm:text-base font-bold mb-1" data-i18n="blowBtn">
+              Blow
+            </button>
+
+            <svg viewBox="0 0 220 175" class="w-36 sm:w-44 md:w-52 h-auto drop-shadow-md">
+              <ellipse cx="110" cy="158" rx="96" ry="13" fill="#fffaf2" stroke="#c9b6a0" stroke-width="3"/>
+              <rect x="30" y="96" width="160" height="58" rx="14" fill="#fff6eb" stroke="#d4bca0" stroke-width="3"/>
+              <path d="M30 112 Q45 128 60 114 Q78 134 95 114 Q112 130 130 114 Q148 132 165 114 Q178 124 190 112 L190 96 L30 96 Z" fill="#ffffff" stroke="#e2d1bc" stroke-width="2"/>
+
+              <g fill="#ffffff" stroke="#e6d6c3" stroke-width="2">
+                <circle cx="48" cy="94" r="10"/>
+                <circle cx="72" cy="90" r="11"/>
+                <circle cx="96" cy="90" r="11"/>
+                <circle cx="122" cy="90" r="11"/>
+                <circle cx="146" cy="90" r="11"/>
+                <circle cx="170" cy="94" r="10"/>
+              </g>
+
+              <g>
+                <path d="M56 80 C48 80 48 94 56 98 C64 94 64 80 56 80 Z" fill="#e64553" stroke="#96202b" stroke-width="1.5"/>
+                <path d="M164 80 C156 80 156 94 164 98 C172 94 172 80 164 80 Z" fill="#e64553" stroke="#96202b" stroke-width="1.5"/>
+                <path d="M110 120 C102 120 102 134 110 138 C118 134 118 120 110 120 Z" fill="#e64553" stroke="#96202b" stroke-width="1.5"/>
+                <path d="M52 78 L56 83 L60 78 Z" fill="#5e9e4c"/>
+                <path d="M160 78 L164 83 L168 78 Z" fill="#5e9e4c"/>
+                <path d="M106 118 L110 123 L114 118 Z" fill="#5e9e4c"/>
+              </g>
+
+              <text x="88" y="84" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="44" fill="#f7b7c2" stroke="#8a4450" stroke-width="2.5">2</text>
+              <text x="132" y="84" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="44" fill="#bce0f5" stroke="#426b82" stroke-width="2.5">2</text>
+
+              <line x1="88" y1="45" x2="88" y2="36" stroke="#4a2c16" stroke-width="3" stroke-linecap="round"/>
+              <line x1="132" y1="45" x2="132" y2="36" stroke="#4a2c16" stroke-width="3" stroke-linecap="round"/>
+
+              <g id="flame-1" class="candle-flame">
+                <path d="M88 36 C80 28 84 16 88 12 C92 16 96 28 88 36 Z" fill="#ff9f1c"/>
+                <path d="M88 34 C84 29 86 22 88 20 C90 22 92 29 88 34 Z" fill="#fff099"/>
+              </g>
+              <g id="flame-2" class="candle-flame" style="animation-delay:0.2s;">
+                <path d="M132 36 C124 28 128 16 132 12 C136 16 140 28 132 36 Z" fill="#ff9f1c"/>
+                <path d="M132 34 C128 29 130 22 132 20 C134 22 136 29 132 34 Z" fill="#fff099"/>
+              </g>
+
+              <circle id="smoke-1" class="smoke-wisp" cx="88" cy="24" r="7" fill="#d8cfc4"/>
+              <circle id="smoke-2" class="smoke-wisp" cx="132" cy="24" r="7" fill="#d8cfc4"/>
+            </svg>
+          </div>
+
+          <!-- Locked Treasure Chest -->
+          <div id="treasure-chest" class="chest-container">
+            <div id="warning-sign" data-i18n="findKeyFirst">Find the key first!</div>
+            <svg viewBox="0 0 150 115" class="w-28 sm:w-36 md:w-40 h-auto drop-shadow-lg">
+              <rect x="14" y="48" width="122" height="58" rx="8" fill="#8b5a2b" stroke="#4a2c16" stroke-width="4"/>
+              <rect x="14" y="64" width="122" height="10" fill="#d9a841" opacity="0.85"/>
+              <rect x="18" y="48" width="12" height="58" fill="#e6b94c" stroke="#6b4910" stroke-width="2"/>
+              <rect x="120" y="48" width="12" height="58" fill="#e6b94c" stroke="#6b4910" stroke-width="2"/>
+              <g class="chest-lid">
+                <path d="M14 50 C14 18 136 18 136 50 Z" fill="#9c6633" stroke="#4a2c16" stroke-width="4"/>
+                <rect x="18" y="26" width="12" height="24" fill="#e6b94c" stroke="#6b4910" stroke-width="2"/>
+                <rect x="120" y="26" width="12" height="24" fill="#e6b94c" stroke="#6b4910" stroke-width="2"/>
+                <rect x="64" y="42" width="22" height="26" rx="5" fill="#f5c542" stroke="#6b4910" stroke-width="2.5"/>
+                <circle cx="75" cy="53" r="3.5" fill="#4a2c16"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="table-top"></div>
+        <div class="table-legs">
+          <div class="table-leg"></div>
+          <div class="table-leg"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 5. GIFT & ENVELOPE MODAL ==================== -->
+    <div id="gift-modal" class="modal-backdrop">
+      <div class="flex flex-col items-center gap-4 text-center max-w-sm w-full">
+        <div class="text-white font-bold text-xl drop-shadow" style="font-family:'Fredoka',sans-serif;" data-i18n="giftUnlockedTitle">
+          You unlocked the treasure! 🎁
+        </div>
+
+        <button id="open-envelope-btn" class="envelope-btn relative w-64 h-44 transition hover:scale-105 active:scale-95">
+          <svg viewBox="0 0 260 175" class="w-full h-full drop-shadow-2xl">
+            <rect x="8" y="12" width="244" height="152" rx="14" fill="#fff8eb" stroke="#c9a57d" stroke-width="4"/>
+            <path d="M8 164 L130 92 L252 164" fill="#f7ebd6" stroke="#c9a57d" stroke-width="3"/>
+            <g class="envelope-flap">
+              <path d="M8 14 L130 100 L252 14 Z" fill="#f3e2c3" stroke="#c9a57d" stroke-width="3"/>
+              <circle cx="130" cy="88" r="18" fill="#e06377" stroke="#962e3e" stroke-width="3"/>
+              <text x="130" y="94" text-anchor="middle" fill="#fff5f7" font-size="16">❤</text>
+            </g>
+          </svg>
+        </button>
+
+        <p class="text-[#ffe9cc] text-sm font-semibold" data-i18n="tapEnvelope">Tap the envelope to read your letter</p>
+      </div>
+    </div>
+
+    <!-- Heartfelt Letter Modal -->
+    <div id="letter-modal" class="modal-backdrop">
+      <div class="letter-paper">
+        <button id="close-letter-btn" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#ecd5b8] text-[#5c3a21] font-bold hover:bg-[#e2c299] transition">✕</button>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#8c4b2e] mb-4 pr-8" style="font-family:'Caveat',cursive;" data-i18n="letterHeading">
+          Happy 22nd Birthday, Ken!
+        </h2>
+        <div id="letter-body" class="text-sm sm:text-base leading-relaxed space-y-3 whitespace-pre-line font-medium"></div>
+      </div>
+    </div>
+
+    <!-- Zoomed Fridge Sticky Note Modal -->
+    <div id="sticky-note-modal" class="modal-backdrop">
+      <div class="note-paper">
+        <div class="note-pin"></div>
+        <button id="close-note-btn" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[#f0dc82]/80 text-[#5c4318] font-bold hover:bg-[#e6cb5c] transition">✕</button>
+        <p class="text-3xl sm:text-4xl font-bold leading-snug text-[#5c3a1a]" style="font-family:'Caveat',cursive;" data-i18n="fridgeNoteText">
+          From S: Happy Birthday, Ken!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

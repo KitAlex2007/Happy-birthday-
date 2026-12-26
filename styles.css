@@ -1,0 +1,1013 @@
+:root {
+  --bg-wall: #fdf3e7;
+  --bg-wall-shade: #f3e0c9;
+  --wood-dark: #5c3a21;
+  --wood-mid: #8b5a2b;
+  --wood-light: #b9834e;
+  --wood-cream: #e8cfa8;
+  --accent-peach: #f7c5a8;
+  --accent-pink: #f4b6c2;
+  --accent-sage: #b8c9a9;
+  --accent-blue: #b8d8eb;
+  --accent-lavender: #d8c2f0;
+  --gold: #f5c542;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+  background: #2b1a10;
+}
+
+/* Lighting Modes */
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  transition: filter 0.8s ease;
+}
+
+#lighting-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: background 0.9s ease, opacity 0.9s ease;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 240, 200, 0.08), rgba(60, 30, 10, 0.08));
+}
+
+body.mode-evening #lighting-overlay {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 190, 110, 0.12), rgba(75, 35, 18, 0.42));
+}
+
+body.mode-candle #lighting-overlay,
+body.candles-blowing #lighting-overlay {
+  background: radial-gradient(circle at 50% 62%, rgba(255, 200, 110, 0.18), rgba(18, 10, 6, 0.78) 70%);
+}
+
+/* ==================== DOOR SCENE ==================== */
+#door-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2e1c11;
+  perspective: 1400px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#door-scene.opened {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.door-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #3b2314 0%, #2a180d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.7);
+}
+
+.wooden-door {
+  position: relative;
+  width: min(92vw, 720px);
+  height: 94dvh;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.4s cubic-bezier(0.35, 0.05, 0.25, 1);
+  border-radius: 14px 14px 0 0;
+  border: clamp(6px, 1.5vw, 12px) solid #4a2d18;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.6), inset 0 0 30px rgba(0,0,0,0.35);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(60, 32, 12, 0.18) 0px,
+      rgba(60, 32, 12, 0.18) 2px,
+      transparent 2px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 220, 170, 0.04) 0px,
+      rgba(0, 0, 0, 0.06) 40px,
+      rgba(255, 220, 170, 0.03) 80px
+    ),
+    linear-gradient(160deg, #8c5a32 0%, #6e4220 45%, #5b3417 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4vh 5vw;
+}
+
+.wooden-door.knocking {
+  animation: doorKnock 0.65s ease;
+}
+
+.wooden-door.swing-open {
+  transform: rotateY(-108deg);
+}
+
+@keyframes doorKnock {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  15% { transform: translateX(-5px) scale(0.995); }
+  30% { transform: translateX(4px) scale(1); }
+  45% { transform: translateX(-4px) scale(0.995); }
+  60% { transform: translateX(3px) scale(1); }
+  75% { transform: translateX(-3px) scale(0.996); }
+}
+
+.door-panel {
+  width: 100%;
+  flex: 1;
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 4px solid rgba(55, 30, 12, 0.55);
+  box-shadow: inset 0 4px 12px rgba(0,0,0,0.35), 0 2px 0 rgba(255,220,175,0.18);
+  background: linear-gradient(145deg, rgba(160,105,58,0.28), rgba(70,40,18,0.2));
+}
+
+.door-knocker {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.door-handle {
+  position: absolute;
+  right: 6%;
+  top: 52%;
+  width: 22px;
+  height: 78px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #b88a28, #f7d87c, #996d18);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+}
+
+.rotate-badge {
+  background: rgba(255, 246, 232, 0.94);
+  color: #5c3a21;
+  border: 2px solid #d7b287;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  backdrop-filter: blur(6px);
+  animation: floatSoft 3s ease-in-out infinite;
+}
+
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.phone-icon {
+  animation: rotatePhone 2.4s ease-in-out infinite;
+}
+
+@keyframes rotatePhone {
+  0%, 20% { transform: rotate(0deg); }
+  55%, 80% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Warm Cozy Buttons */
+.cozy-btn {
+  font-family: 'Fredoka', sans-serif;
+  background: linear-gradient(180deg, #f9d59b 0%, #e6a85c 100%);
+  color: #4a2a12;
+  border: 3px solid #7c4b22;
+  border-radius: 9999px;
+  box-shadow: 0 6px 0 #6a3e1a, 0 12px 24px rgba(0,0,0,0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.cozy-btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.cozy-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #6a3e1a, 0 6px 12px rgba(0,0,0,0.25);
+}
+
+.cozy-btn-blow {
+  background: linear-gradient(180deg, #ffd6e0 0%, #f497b6 100%);
+  border-color: #8f3b58;
+  color: #5b1f34;
+  box-shadow: 0 5px 0 #7a2f49, 0 10px 20px rgba(0,0,0,0.25);
+}
+
+.cozy-btn-blow:active {
+  box-shadow: 0 2px 0 #7a2f49;
+}
+
+/* ==================== KITCHEN SCENE ==================== */
+#kitchen-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #fdf3e4 0%, #f7e4cd 62%, #edd2b2 62.5%, #e3c29c 100%);
+  overflow: hidden;
+}
+
+#kitchen-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 38% 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(204, 164, 120, 0.09) 0px,
+    rgba(204, 164, 120, 0.09) 24px,
+    transparent 24px,
+    transparent 48px
+  );
+  pointer-events: none;
+}
+
+.kitchen-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 22%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(70, 40, 18, 0.14) 0px,
+      rgba(70, 40, 18, 0.14) 2px,
+      transparent 2px,
+      transparent 12%
+    ),
+    linear-gradient(180deg, #b58456 0%, #996b41 100%);
+  border-top: 4px solid #7d522c;
+}
+
+/* Bunting Banner */
+.bunting-wrapper {
+  position: absolute;
+  top: max(1%, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(260px, 84vw, 680px);
+  max-height: 28dvh;
+  z-index: 15;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(90, 50, 20, 0.18));
+}
+
+.fairy-dot {
+  animation: twinkle 2.2s ease-in-out infinite alternate;
+}
+
+.fairy-dot:nth-child(even) {
+  animation-delay: 1.1s;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.65; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1.18); filter: drop-shadow(0 0 6px #ffe07a); }
+}
+
+/* Balloons */
+.balloon {
+  position: absolute;
+  z-index: 12;
+  animation: bobBalloon 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.balloon:nth-child(2) { animation-delay: 0.8s; animation-duration: 4.8s; }
+.balloon:nth-child(3) { animation-delay: 1.4s; animation-duration: 4.1s; }
+.balloon:nth-child(4) { animation-delay: 0.4s; animation-duration: 4.6s; }
+
+@keyframes bobBalloon {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
+}
+
+/* Interactive Kitchen Spots */
+.search-spot {
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.search-spot:hover {
+  filter: brightness(1.06) drop-shadow(0 0 8px rgba(245, 197, 66, 0.55));
+  transform: scale(1.03);
+}
+
+.search-spot.opened-spot {
+  filter: brightness(0.97);
+}
+
+/* Fridge */
+.fridge {
+  position: absolute;
+  left: 2.5%;
+  bottom: 18%;
+  width: clamp(68px, 14vw, 155px);
+  height: clamp(140px, 46dvh, 300px);
+  background: linear-gradient(145deg, #d7e8de 0%, #bdd4c6 100%);
+  border: clamp(2.5px, 0.4vw, 4px) solid #6b7d72;
+  border-radius: 18px 18px 10px 10px;
+  box-shadow: 0 12px 25px rgba(0,0,0,0.18), inset -8px 0 16px rgba(0,0,0,0.06);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  perspective: 900px;
+}
+
+.fridge-freezer {
+  height: 34%;
+  border-bottom: 4px solid #6b7d72;
+  position: relative;
+  border-radius: 14px 14px 0 0;
+  z-index: 4;
+  perspective: 900px;
+}
+
+.freezer-interior {
+  position: absolute;
+  inset: 2px 2px 0 2px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, #e8f6ff 0%, #d4ecf9 60%, #c1e2f5 100%);
+  box-shadow: inset 0 6px 14px rgba(45, 95, 130, 0.25), inset 0 0 20px rgba(255, 255, 255, 0.75);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 6px 5px 5px 5px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.freezer-door-front {
+  position: absolute;
+  inset: -1px -1px 0 -1px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(145deg, #d7e8de 0%, #bdd4c6 100%);
+  border-left: 2px solid #9ab2a4;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.32, 0.08, 0.24, 1), box-shadow 0.5s ease;
+  z-index: 3;
+  box-shadow: inset -6px 0 12px rgba(0,0,0,0.06);
+}
+
+.fridge-freezer.opened-spot .freezer-door-front {
+  transform: rotateY(-108deg);
+  box-shadow: -8px 6px 18px rgba(0,0,0,0.22);
+}
+
+.fridge-sticky-note {
+  position: absolute;
+  left: 28%;
+  top: 24%;
+  width: clamp(22px, 3.2vw, 34px);
+  height: clamp(20px, 3vw, 30px);
+  background: linear-gradient(145deg, #fff9c4 0%, #fff1a6 100%);
+  border: 1.5px solid #d1b66c;
+  border-radius: 2px 2px 6px 2px;
+  transform: rotate(-7deg);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 6;
+}
+
+.fridge-sticky-note:hover {
+  transform: rotate(-2deg) scale(1.16);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.28);
+}
+
+.fridge-sticky-note::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e66c7c;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.note-paper {
+  background: linear-gradient(160deg, #fffbe0 0%, #fff3b0 100%);
+  border: 3px solid #d4b86a;
+  border-radius: 6px 6px 18px 6px;
+  box-shadow: 0 22px 48px rgba(0,0,0,0.45);
+  max-width: min(88vw, 400px);
+  width: 100%;
+  padding: clamp(26px, 6vw, 42px) clamp(22px, 5vw, 34px);
+  color: #4a3519;
+  position: relative;
+  transform: rotate(-2deg) scale(0.8);
+  transition: transform 0.4s cubic-bezier(0.22, 1.25, 0.36, 1);
+  text-align: center;
+}
+
+.modal-backdrop.open .note-paper {
+  transform: rotate(-2deg) scale(1);
+}
+
+.note-pin {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff9aa8, #d94a5e);
+  border: 2px solid #8c2837;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.fridge-door-main {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  perspective: 900px;
+}
+
+.fridge-interior {
+  position: absolute;
+  inset: 2px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f2f6f7 55%, #e5ecee 100%);
+  box-shadow: inset 0 8px 18px rgba(0,0,0,0.18), inset 0 0 24px rgba(255, 240, 190, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 5px 8px 5px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.fridge-shelf {
+  position: relative;
+  flex: 1;
+  border-bottom: 3px solid rgba(155, 195, 210, 0.75);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 2px 2px 2px;
+  gap: 2px;
+}
+
+.fridge-shelf:last-child {
+  border-bottom: none;
+}
+
+.fridge-door-front {
+  position: absolute;
+  inset: -1px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(145deg, #d7e8de 0%, #bdd4c6 100%);
+  border-left: 2px solid #9ab2a4;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.32, 0.08, 0.24, 1), box-shadow 0.5s ease;
+  z-index: 3;
+  box-shadow: inset -6px 0 12px rgba(0,0,0,0.06);
+}
+
+.fridge-door-main.opened-spot .fridge-door-front,
+.fridge.opened-spot .fridge-door-front {
+  transform: rotateY(-108deg);
+  box-shadow: -8px 6px 18px rgba(0,0,0,0.22);
+}
+
+.fridge-handle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 38%;
+  background: linear-gradient(90deg, #e8e2d8, #fff, #c9bfb0);
+  border-radius: 8px;
+  border: 2px solid #7d7468;
+}
+
+.spot-key {
+  position: absolute;
+  font-size: clamp(16px, 2.2vw, 24px);
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.3) translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1.3, 0.36, 1);
+  filter: drop-shadow(0 0 8px rgba(245, 197, 66, 0.95));
+  z-index: 5;
+}
+
+.spot-key.revealed {
+  opacity: 1;
+  transform: scale(1.1) translateY(-4px);
+  animation: keyGlow 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes keyGlow {
+  from { filter: drop-shadow(0 0 6px rgba(245, 197, 66, 0.8)); transform: scale(1.05) translateY(-3px) rotate(-6deg); }
+  to { filter: drop-shadow(0 0 14px rgba(255, 224, 102, 1)); transform: scale(1.2) translateY(-8px) rotate(6deg); }
+}
+
+/* Shelves */
+.kitchen-shelves {
+  position: absolute;
+  right: 2.5%;
+  top: 22%;
+  width: clamp(88px, 20vw, 220px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 3dvh, 26px);
+}
+
+.shelf-plank {
+  height: 14px;
+  background: linear-gradient(180deg, #b88454, #8b5a2b);
+  border-radius: 4px;
+  border: 2px solid #5c3a21;
+  box-shadow: 0 6px 10px rgba(0,0,0,0.16);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 8px 12px 8px;
+}
+
+/* Counter & Cabinets */
+.kitchen-counter {
+  position: absolute;
+  right: 2%;
+  bottom: 18%;
+  width: clamp(104px, 23vw, 260px);
+  height: clamp(68px, 22dvh, 130px);
+  background: #e9d2b5;
+  border: clamp(2.5px, 0.4vw, 4px) solid #7d522c;
+  border-radius: 8px 8px 0 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 36% 64%;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.16);
+}
+
+.counter-top {
+  position: absolute;
+  top: -14px;
+  left: -8px;
+  right: -8px;
+  height: 14px;
+  background: linear-gradient(180deg, #a67141, #7d522c);
+  border-radius: 6px;
+  border: 2px solid #4a2e16;
+}
+
+.drawer-box {
+  border: 2px solid #966b43;
+  background: #4e301a;
+  box-shadow: inset 0 6px 12px rgba(0,0,0,0.55);
+  margin: 4px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+}
+
+.drawer-cavity {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #331d0e 0%, #4d2e18 100%);
+  box-shadow: inset 0 4px 10px rgba(0,0,0,0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.drawer-front {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f5e5cf 0%, #ead2b2 100%);
+  border: 1.5px solid #a87b50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.48s cubic-bezier(0.25, 0.9, 0.3, 1.15), box-shadow 0.4s ease;
+  z-index: 3;
+}
+
+.drawer-box.opened-spot .drawer-front {
+  transform: translateY(62%) scaleY(0.88);
+  box-shadow: 0 10px 16px rgba(0,0,0,0.35);
+}
+
+.drawer-box.opened-spot {
+  z-index: 15;
+}
+
+.cabinet-door {
+  grid-column: span 2;
+  border: 2px solid #966b43;
+  background: #4e301a;
+  box-shadow: inset 0 6px 12px rgba(0,0,0,0.55);
+  margin: 4px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  perspective: 700px;
+}
+
+.cabinet-cavity {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2e1a0c 0%, #4a2c17 100%);
+  box-shadow: inset 0 6px 14px rgba(0,0,0,0.7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 6px 12px;
+  overflow: hidden;
+}
+
+.cabinet-doors-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  z-index: 3;
+  transform-style: preserve-3d;
+}
+
+.cab-panel {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(180deg, #f3e0c6 0%, #e6caa4 100%);
+  border: 1.5px solid #a87b50;
+  display: flex;
+  align-items: center;
+  transition: transform 0.6s cubic-bezier(0.32, 0.08, 0.24, 1), box-shadow 0.45s ease;
+}
+
+.cab-panel-left {
+  transform-origin: left center;
+  justify-content: flex-end;
+  padding-right: 10%;
+  border-radius: 4px 0 0 4px;
+}
+
+.cab-panel-right {
+  transform-origin: right center;
+  justify-content: flex-start;
+  padding-left: 10%;
+  border-radius: 0 4px 4px 0;
+}
+
+.cabinet-door.opened-spot .cab-panel-left {
+  transform: rotateY(-105deg);
+  box-shadow: -6px 6px 14px rgba(0,0,0,0.28);
+}
+
+.cabinet-door.opened-spot .cab-panel-right {
+  transform: rotateY(105deg);
+  box-shadow: 6px 6px 14px rgba(0,0,0,0.28);
+}
+
+.cabinet-door.opened-spot {
+  z-index: 16;
+}
+
+.knob {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe699, #b88425);
+  border: 1.5px solid #6b4910;
+}
+
+/* Dining Table */
+.dining-table {
+  position: absolute;
+  left: 50%;
+  bottom: max(2.5%, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: clamp(240px, 60vw, 560px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.table-top {
+  width: 100%;
+  height: clamp(18px, 3.2dvh, 28px);
+  background: linear-gradient(180deg, #b87e48 0%, #8c592d 100%);
+  border: clamp(2.5px, 0.4vw, 4px) solid #5c3a21;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+  position: relative;
+  z-index: 22;
+}
+
+.table-legs {
+  width: 84%;
+  height: clamp(32px, 11dvh, 95px);
+  display: flex;
+  justify-content: space-between;
+  margin-top: -4px;
+}
+
+.table-leg {
+  width: 24px;
+  height: 100%;
+  background: linear-gradient(90deg, #6e4422, #9e6a3b, #6e4422);
+  border: 3px solid #4d2e15;
+  border-radius: 0 0 6px 6px;
+}
+
+.table-items {
+  position: relative;
+  width: 92%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  margin-bottom: -6px;
+  z-index: 23;
+}
+
+/* Candle Flame */
+.candle-flame {
+  transform-origin: center bottom;
+  animation: flicker 0.55s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.candle-flame.extinguished {
+  opacity: 0;
+  transform: scale(0.1);
+  animation: none;
+}
+
+@keyframes flicker {
+  0% { transform: scaleY(1) scaleX(1) rotate(-3deg); }
+  50% { transform: scaleY(1.12) scaleX(0.92) rotate(2deg); }
+  100% { transform: scaleY(0.94) scaleX(1.06) rotate(-1deg); }
+}
+
+.smoke-wisp {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.smoke-wisp.rise {
+  animation: smokeRise 1.8s ease-out forwards;
+}
+
+@keyframes smokeRise {
+  0% { opacity: 0.75; transform: translateY(0) scale(0.7); }
+  100% { opacity: 0; transform: translateY(-38px) translateX(8px) scale(1.6); }
+}
+
+/* Treasure Chest */
+.chest-container {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.chest-container:hover {
+  transform: scale(1.04);
+}
+
+.chest-container.shake {
+  animation: chestShake 0.45s ease;
+}
+
+@keyframes chestShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-6deg); }
+  40% { transform: rotate(6deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(4deg); }
+}
+
+.chest-lid {
+  transform-origin: left bottom;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.chest-container.unlocked .chest-lid {
+  transform: rotate(-105deg) translateY(-4px);
+}
+
+/* Shaking wooden sign */
+#warning-sign {
+  position: absolute;
+  bottom: 112%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #b87e48, #8c592d);
+  color: #fff6e6;
+  border: 3px solid #4d2e15;
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 35;
+}
+
+#warning-sign.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: signShake 0.5s ease;
+}
+
+@keyframes signShake {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  25% { transform: translateX(-50%) rotate(-5deg); }
+  50% { transform: translateX(-50%) rotate(5deg); }
+  75% { transform: translateX(-50%) rotate(-3deg); }
+}
+
+/* Toast feedback */
+#toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(255, 248, 236, 0.96);
+  color: #5c3a21;
+  border: 2px solid #c99d6f;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 80;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Confetti Canvas */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 55;
+}
+
+/* Gift & Letter Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 16, 8, 0.68);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 70;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.letter-paper {
+  background: linear-gradient(180deg, #fffaf0 0%, #f9eed9 100%);
+  border: 3px solid #c8a27a;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  max-width: min(92vw, 680px);
+  width: 100%;
+  max-height: 85dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(16px, 3.5vw, 28px);
+  color: #4a2f1d;
+  position: relative;
+  transform: translateY(20px) scale(0.95);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-backdrop.open .letter-paper {
+  transform: translateY(0) scale(1);
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transition: transform 0.6s ease;
+}
+
+.envelope-btn.opening .envelope-flap {
+  transform: rotateX(180deg);
+}
+
+/* Settings Drawer */
+#settings-panel {
+  position: fixed;
+  top: calc(58px + env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: min(86vw, 265px);
+  background: rgba(255, 248, 238, 0.94);
+  backdrop-filter: blur(12px);
+  border: 2px solid #cfa982;
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.28);
+  padding: 14px 16px;
+  z-index: 85;
+  color: #4a2c16;
+  transform: translateY(-10px) scale(0.95);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s ease;
+}
+
+#settings-panel.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Compact Landscape Phone Adjustments */
+@media (max-height: 460px) and (orientation: landscape) {
+  .bunting-wrapper { width: min(56vw, 440px); top: 0.5%; }
+  .fridge { bottom: 14%; height: 48dvh; width: clamp(66px, 12vw, 110px); }
+  .kitchen-shelves { top: 20%; gap: 12px; width: clamp(90px, 18vw, 160px); }
+  .kitchen-counter { bottom: 14%; height: 22dvh; }
+  .dining-table { width: min(52vw, 420px); bottom: 2%; }
+  .table-legs { height: 8dvh; }
+  .balloon { width: 32px !important; }
+  .rotate-badge { padding: 8px 14px; }
+}
+
+/* Narrow Portrait Phone Adjustments */
+@media (max-width: 520px) and (orientation: portrait) {
+  .bunting-wrapper { width: 92vw; top: 8%; }
+  .fridge { left: 2%; bottom: 24%; width: 72px; height: 155px; }
+  .kitchen-shelves { right: 2%; top: 26%; width: 96px; gap: 16px; }
+  .kitchen-counter { right: 2%; bottom: 24%; width: 112px; height: 78px; }
+  .dining-table { width: 88vw; bottom: 5%; }
+  .table-legs { height: 46px; }
+  .balloon { width: 32px !important; }
+}
